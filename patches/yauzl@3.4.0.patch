@@ -1,0 +1,22 @@
+diff --git a/index.js b/index.js
+index 2bd5d4ed7b8ba4c17c3d3a5101aa4b635c149828..c43c034b31bc92d5d34aef629b5c42e6b641dfb9 100644
+--- a/index.js
++++ b/index.js
+@@ -169,6 +169,17 @@ function fromRandomAccessReader(reader, totalSize, options, callback) {
+       // 20 - Comment length
+       var commentLength = eocdrBuffer.readUInt16LE(20);
+       var expectedCommentLength = eocdrBuffer.length - eocdrWithoutCommentSize;
++      // The 511 Bay Area API appends an ASP.NET page after its completed ZIP.
++      // Recognize it only after an uncommented record at the end of the directory.
++      if (commentLength === 0 && expectedCommentLength > 0 &&
++          centralDirectoryOffset + eocdrBuffer.readUInt32LE(12) === bufferReadStart + i) {
++        var footer = eocdrBuffer.toString("latin1", eocdrWithoutCommentSize).trim();
++        if (footer.startsWith('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"') &&
++            footer.includes('name="__VIEWSTATE"') && footer.endsWith("</html>")) {
++          eocdrBuffer = eocdrBuffer.subarray(0, eocdrWithoutCommentSize);
++          expectedCommentLength = 0;
++        }
++      }
+       if (commentLength !== expectedCommentLength) {
+         return callback(new Error("Invalid comment length. Expected: " + expectedCommentLength + ". Found: " + commentLength + ". Are there extra bytes at the end of the file? Or is the end of central dir signature `PK☺☻` in the comment?"));
+       }

@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  yauzl@3.4.0: 1fe8646deb2f5390161a4a23c09aa917d12be810c52cc7ee91ac66782fd64e5a
+
 importers:
 
   .:
@@ -2078,7 +2081,7 @@ snapshots:
       kysely: 0.29.9
       lodash-es: 4.18.1
       sanitize-filename: 1.6.5
-      yauzl: 3.4.0
+      yauzl: 3.4.0(patch_hash=1fe8646deb2f5390161a4a23c09aa917d12be810c52cc7ee91ac66782fd64e5a)
       yoctocolors: 2.2.0
 
   human-signals@2.1.0: {}
@@ -2464,7 +2467,7 @@ snapshots:
   yaml@2.9.1:
     optional: true
 
-  yauzl@3.4.0:
+  yauzl@3.4.0(patch_hash=1fe8646deb2f5390161a4a23c09aa917d12be810c52cc7ee91ac66782fd64e5a):
     dependencies:
       pend: 1.2.0
 

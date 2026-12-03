@@ -1,2 +1,4 @@
 minimumReleaseAgeExclude:
   - gtfs-accessibility-validator@1.0.2
+patchedDependencies:
+  yauzl@3.4.0: patches/yauzl@3.4.0.patch
