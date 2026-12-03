@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
-import { headers } from 'next/headers';
 import { put } from '@vercel/blob';
-import gtfsAccessibilityValidator from 'gtfs-accessibility-validator';
+import { validateAccessibility } from 'gtfs-accessibility-validator';
 import { sortBy } from 'lodash';
+import { headers } from 'next/headers';
+import { NextResponse } from 'next/server';
 
 import agencies from '@/data/agencies.json';
 
@@ -28,10 +28,47 @@ export const GET = async () => {
   const results = [];
 
   for (const agency of agencies) {
-    const validationResults = await gtfsAccessibilityValidator({
-      gtfsUrl: agency.url,
-      logLevel: 'silent',
-      ignoreDuplicates: true,
+    const {
+      sources: [source],
+    } = await validateAccessibility({
+      sources: [
+        {
+          sourceId: agency.agency_key,
+          schedule: {
+            url: agency.url,
+            timeoutMs: 30_000,
+            // Keep the nightly import focused on the files used by the checks.
+            excludeFiles: [
+              'areas.txt',
+              'attributions.txt',
+              'booking_rules.txt',
+              'calendar_dates.txt',
+              'calendar.txt',
+              'fare_attributes.txt',
+              'fare_leg_join_rules.txt',
+              'fare_leg_rules.txt',
+              'fare_media.txt',
+              'fare_products.txt',
+              'fare_rules.txt',
+              'fare_transfer_rules.txt',
+              'frequencies.txt',
+              'location_group_stops.txt',
+              'location_groups.txt',
+              'locations.geojson',
+              'networks.txt',
+              'rider_categories.txt',
+              'route_networks.txt',
+              'shapes.txt',
+              'stop_areas.txt',
+              'stop_times.txt',
+              'timeframes.txt',
+              'transfers.txt',
+              'translations.txt',
+            ],
+            import: { validation: { onDuplicateKey: 'keep-first' } },
+          },
+        },
+      ],
     });
 
     // Remove API key from gtfsUrl
@@ -40,7 +77,11 @@ export const GET = async () => {
       .replace(/(token=)([^&]*)/, '$1YOUR_API_KEY');
 
     results.push({
-      ...validationResults,
+      stats: source.checks,
+      agency: source.agencies.filter(Boolean).join(', ') || source.sourceId,
+      feed_version: source.feedInfo.map((feed) => feed.version).join(', '),
+      feed_start_date: source.feedInfo.map((feed) => feed.startDate).join(', '),
+      feed_end_date: source.feedInfo.map((feed) => feed.endDate).join(', '),
       gtfs_url: cleanedGtfsUrl,
       validation_date: new Date().toISOString(),
     });
