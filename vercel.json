@@ -1,8 +1,15 @@
 {
-  "crons": [
-    {
-      "path": "/api/validate",
-      "schedule": "30 4 * * *"
+  "functions": {
+    "api/validate-accessibility.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }],
+      "maxDuration": 300
     }
-  ]
+  },
+  "schedules": {
+    "validate-accessibility": {
+      "function": "api/validate-accessibility",
+      "schedule": "30 4 * * *",
+      "timezone": "America/Los_Angeles"
+    }
+  }
 }

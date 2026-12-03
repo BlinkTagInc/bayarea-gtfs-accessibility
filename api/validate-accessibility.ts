@@ -1,30 +1,11 @@
 import { put } from '@vercel/blob';
+import { handleSchedule } from '@vercel/schedules';
 import { validateAccessibility } from 'gtfs-accessibility-validator';
-import { sortBy } from 'lodash';
-import { headers } from 'next/headers';
-import { NextResponse } from 'next/server';
+import sortBy from 'lodash/sortBy.js';
 
-import agencies from '@/data/agencies.json';
+import agencies from '../src/app/data/agencies.json' with { type: 'json' };
 
-export const maxDuration = 300; // 5 minutes
-
-export const GET = async () => {
-  const headersList = await headers();
-  const authorizationHeader = headersList.get('authorization');
-
-  if (
-    !authorizationHeader ||
-    authorizationHeader.replace('Bearer ', '') !== process.env.CRON_SECRET
-  ) {
-    return NextResponse.json(
-      {
-        error: 'Invalid Token',
-        success: false,
-      },
-      { status: 401 },
-    );
-  }
-
+export const POST = handleSchedule(async () => {
   const results = [];
 
   for (const agency of agencies) {
@@ -93,19 +74,8 @@ export const GET = async () => {
     {
       access: 'public',
       addRandomSuffix: false,
-      cacheControlMaxAge: 0, // 1 hour
+      cacheControlMaxAge: 0,
       allowOverwrite: true,
     },
   );
-
-  return NextResponse.json(
-    {
-      success: true,
-    },
-    {
-      headers: {
-        'Cache-Control': 'no-cache',
-      },
-    },
-  );
-};
+});
